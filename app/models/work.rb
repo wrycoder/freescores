@@ -1,14 +1,15 @@
 class Work < ApplicationRecord
   include ActionView::Helpers::UrlHelper
   has_many  :parts, dependent: :destroy
-  has_many :scores, dependent: :destroy
-  has_many :recordings, dependent: :destroy
+  has_many  :movements, dependent: :destroy
+  has_many :scores, through: :movements
+  has_many :recordings, through: :movements
   accepts_nested_attributes_for :parts
   belongs_to :genre
   validates :composed_in, presence: true
   validates :title, presence: true
   validates :genre_id, presence: true
-  validates_presence_of  :parts, on: :create
+  validates :parts, presence: true
   validates :lyricist, presence: true,
         if: Proc.new { |w| !w.genre_id.nil? && w.genre.vocal? }
 
