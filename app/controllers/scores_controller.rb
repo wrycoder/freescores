@@ -1,20 +1,20 @@
 class ScoresController < ApplicationController
   before_action :logged_in_user
   def create
-    @work = Work.find(params[:work_id])
-    @score = @work.scores.build(score_params)
+    @movement = Movement.find(params[:movement_id])
+    @score = @movement.scores.build(score_params)
     begin
       @score.save!
     rescue ActiveRecord::RecordInvalid => ex
       render "edit", status: :bad_request and return
     end
     flash[:notice] = "Score created"
-    redirect_to work_path(@work)
+    redirect_to work_path(@movement.work)
   end
 
   def new
-    @work = Work.find(params[:work_id])
-    @score = @work.scores.new
+    @movement = Movement.find(params[:movement_id])
+    @score = @movement.scores.new
     render "edit"
   end
 
