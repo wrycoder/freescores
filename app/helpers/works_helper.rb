@@ -72,6 +72,6 @@ module WorksHelper
 
   def header_link(header_keys, options={})
     options[:path] ||= url_for(works_path)
-    return ENV['APP_HOST'] + options[:path] + '?' + header_keys[1] + '&' + header_keys[2]
+    return ENV['APP_HOST'].to_s + options[:path].to_s + '?' + header_keys[1].to_s + '&' + header_keys[2].to_s
   end
 end
