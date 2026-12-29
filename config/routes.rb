@@ -13,11 +13,10 @@ Rails.application.routes.draw do
                                  :index, :edit, :update]
   resources :genres, only: [:new, :create, :index, :show, :update]
   resources :liner_notes, only: [:new, :create, :edit, :update, :show]
-  resources :recordings, only: [:new, :create, :destroy]
-  resources :scores, only: [:new, :create, :destroy]
   resources :works do
-    resources :recordings
-    resources :scores
+    resources :movements, shallow: true do
+      resources :recordings, :scores, shallow: true
+    end
   end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
