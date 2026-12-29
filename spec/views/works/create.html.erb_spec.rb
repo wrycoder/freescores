@@ -15,6 +15,7 @@ RSpec.describe "works/create.html.erb", type: :view do
 
   it "shows an error" do
     work = build(:work, genre_id: @genre.id)
+    work.parts.destroy_all
     work.valid?
     assign(:work, work)
     render
