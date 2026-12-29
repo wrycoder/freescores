@@ -19,8 +19,11 @@ class Work < ApplicationRecord
   scope :instrumental, -> { Work.joins(:genre).where("vocal = false") }
   # The "solo" scope is a little misleading, because it
   # will also include any work written for a single ensemble...
-  scope :solo, -> { Part.group(:work_id)
-                        .having('count(*) = 1') }
+  scope :solo, -> {
+    joins(:parts)
+      .group("works.id")
+      .having("COUNT(parts.id) = 1")
+  }
 
   def to_s
     result = title + ' ('
@@ -60,36 +63,6 @@ class Work < ApplicationRecord
 
   def <=>(other)
     parts.sort.first <=> other.parts.sort.first
-  end
-
-  def formatted_recording_links(options = {}, &block)
-    if ENV['MEDIA_HOST'].nil?
-      raise RuntimeError.new("System misconfigured: no MEDIA_HOST defined")
-    end
-    if ENV['FILE_ROOT'].nil?
-      raise RuntimeError.new("System misconfigured: no FILE_ROOT defined")
-    end
-    recordings.each do |r|
-      yield [r.id,
-             link_to(r.label,
-                ENV['MEDIA_HOST'] + '/' + \
-                ENV['FILE_ROOT'] + '/' + r.file_name)]
-    end
-  end
-
-  def formatted_score_links(options = {}, &block)
-    if ENV['MEDIA_HOST'].nil?
-      raise RuntimeError.new("System misconfigured: no MEDIA_HOST defined")
-    end
-    if ENV['FILE_ROOT'].nil?
-      raise RuntimeError.new("System misconfigured: no FILE_ROOT defined")
-    end
-    scores.each do |s|
-      yield [s.id,
-             link_to(s.label,
-                ENV['MEDIA_HOST'] + '/' + \
-                ENV['FILE_ROOT'] + '/' + s.file_name)]
-      end
   end
 
   def written_for?(instrument_name)
