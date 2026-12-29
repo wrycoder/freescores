@@ -57,10 +57,6 @@ class WorksController < ApplicationController
 
   def show
     @work = Work.find(params[:id])
-    @scores = []
-    @recordings = []
-    @work.formatted_score_links { |s| @scores << s }
-    @work.formatted_recording_links { |r| @recordings << r }
   end
 
   def search
