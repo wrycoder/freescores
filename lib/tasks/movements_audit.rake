@@ -3,7 +3,7 @@
 require 'csv'
 
 namespace :movements do
-  desc 'Read-only audit comparing Recording and Score titles per Work before Movement migration'
+  desc 'Read-only audit comparing Recording and Score labels per Work before Movement migration'
   task audit: :environment do
     report_path = ENV['CSV_OUT']
 
@@ -14,7 +14,7 @@ namespace :movements do
       'XVI' => 16, 'XVII' => 17, 'XVIII' => 18, 'XIX' => 19, 'XX' => 20
     }.freeze
 
-    parse_title = lambda do |raw|
+    parse_label = lambda do |raw|
       str = raw.to_s.unicode_normalize(:nfc).strip
       match = str.match(/\A([IVXLCDM]+)[.):-]?\s*(.*)\z/i)
       numeral_token = match ? match[1].upcase : nil
@@ -51,8 +51,8 @@ namespace :movements do
     rows_for_csv = []
 
     Work.includes(:recordings, :scores).find_each do |work|
-      recs = work.recordings.map { |r| parse_title.call(r.title) }
-      scores = work.scores.map { |s| parse_title.call(s.title) }
+      recs = work.recordings.map { |r| parse_label.call(r.label) }
+      scores = work.scores.map { |s| parse_label.call(s.label) }
 
       flags = []
       flags << "COUNT_MISMATCH(rec=#{recs.size},score=#{scores.size})" if recs.size != scores.size
@@ -60,8 +60,8 @@ namespace :movements do
       check_sequence.call('rec', recs, flags)
       check_sequence.call('score', scores, flags)
 
-      rec_by_key = recs.group_by { |i| i[:position] || "title:#{i[:normalized]}" }
-      score_by_key = scores.group_by { |i| i[:position] || "title:#{i[:normalized]}" }
+      rec_by_key = recs.group_by { |i| i[:position] || "label:#{i[:normalized]}" }
+      score_by_key = scores.group_by { |i| i[:position] || "label:#{i[:normalized]}" }
       all_keys = (rec_by_key.keys | score_by_key.keys)
 
       diffs = []
@@ -86,11 +86,12 @@ namespace :movements do
       next if flags.empty?
 
       flagged_works += 1
-      puts "[WORK #{work.id}] #{work.title}"
+      work_name = work.try(:title) || work.try(:name) || '(no title col)'
+      puts "[WORK #{work.id}] #{work_name}"
       puts "  Flags: #{flags.uniq.join(', ')}"
       diffs.each { |d| puts "  Diff:  #{d}" }
 
-      rows_for_csv << [work.id, work.title, flags.uniq.join(' | '), diffs.join(' || ')]
+      rows_for_csv << [work.id, work_name, flags.uniq.join(' | '), diffs.join(' || ')]
     end
 
     puts "\nAudit complete. Flagged works: #{flagged_works}"
