@@ -1,0 +1,21 @@
+# db/migrate/movement_aliases.yml
+# Keyed by normalized legacy label -> canonical Movement title
+by_work_id:
+  45: # Spring Fever Suite (https://sowash.blurve.net/works/45)
+    "iii. andate: ferns unfolding": "III. Andante: Ferns Unfolding"
+    "iv. moderato: barn dance": "VI. Moderato: Barn Dance"
+  48: # Three American Perennials (https://sowash.blurve.net/works/48)
+    "iii. ragtime: sprightly ragtime tempo": "III. Ragtime"
+  52: # Trio #5 for clarinet, cello & piano: In the Classical Style (https://sowash.blurve.net/works/52)
+    "iii. temp di menuetto": "III. Tempo di Menuetto"
+  60: # Cape May Suite (https://sowash.blurve.net/works/60)
+    "ii. victorian garden": "II. Victorian Gardens"
+  69: # Street Suite for violin & clarinet (https://sowash.blurve.net/works/69)
+    "i. woodhill road": "I. Woodhill Rd."
+    "vii. davis road": "VII. Davis Rd."
+    "viii. pinecrest drive": "VIII. Pinecrest Dr."
+    "ix. west second street": "IX. West Second St."
+  77: # Trio #9 for clarinet, cello & piano: Five Women (https://sowash.blurve.net/works/77)
+    "v. the vitality of emilie": "V. The Vitality of Émilie"
+
+global: {}
