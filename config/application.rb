@@ -25,5 +25,11 @@ module Freescores
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.active_record.schema_format = :sql
+
+    # Silence the mixed-declarations warning from Bootstrap
+    config.sass.silence_deprecations = ['mixed-decls', 'import']
+
+    # Optional: Tell Sass to completely ignore warnings originating inside vendor dependencies
+    config.sass.quiet_deps = true
   end
 end

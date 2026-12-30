@@ -1,0 +1,23 @@
+<div class="row w-100 movement-row align-items-center py-1">
+  <div class="col-md-6">
+    <%= movement.title %>
+  </div>
+  <div class="col-md-6 text-md-end">
+    <% movement.recordings.each do |recording| %>
+      <%= link_to media_url_for(recording),
+                  class: "me-2 text-decoration-none",
+                  title: recording.label.presence || "Recording",
+                  "aria-label" => "Recording: #{movement.title}" do %>
+        🎧 <span class="small">MP3</span>
+      <% end %>
+    <% end %>
+    <% movement.scores.each do |score| %>
+      <%= link_to media_url_for(score),
+                  class: "me-2 text-decoration-none",
+                  title: score.label.presence || "Score",
+                  "aria-label" => "Score: #{movement.title}" do %>
+        📄 <span class="small">PDF</span>
+      <% end %>
+    <% end %>
+  </div>
+</div>

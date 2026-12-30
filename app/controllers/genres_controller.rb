@@ -24,7 +24,7 @@ class GenresController < ApplicationController
   def show
     @genre = Genre.find(params[:id])
     @works = Work.where(genre: @genre)
-    @path = url_for(works_path)
+    @path = url_for(root_path)
     render "works/index", status: :ok
   end
 
