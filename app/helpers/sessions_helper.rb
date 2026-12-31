@@ -35,17 +35,14 @@ module SessionsHelper
     session[:forwarding_url] = request.url if request.get?
   end
 
-  def authenticate(password)
-    admin_password = ENV["ADMIN_PASSWORD"]
-    if admin_password.nil?
-      raise RuntimeError.new("System password not set")
-    end
-    if password == admin_password
+  def authenticate(password, expected_password: admin_password)
+    raise RuntimeError, "System password not set" if expected_password.nil?
+    if ActiveSupport::SecurityUtils.secure_compare(password.to_s, expected_password.to_s)
       session[:logged_in] = true
       remember
-      return true
+      true
     else
-      return false
+      false
     end
   end
 
@@ -55,5 +52,11 @@ module SessionsHelper
 
   def get_scope
     session[:scope] ||= :recorded
+  end
+
+  private
+
+  def admin_password
+    Rails.application.config.x.admin_password
   end
 end
