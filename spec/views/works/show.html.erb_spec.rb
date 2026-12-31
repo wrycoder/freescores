@@ -12,6 +12,10 @@ RSpec.describe "works/show.html.erb", type: :view do
     clear_environment
   end
 
+  def stub_logged_in(value)
+    allow(view).to receive(:logged_in?).and_return(value)
+  end
+
   def build_work(instruments:, **attrs)
     build(:work, genre: genre, **attrs).tap do |w|
       w.parts.clear
@@ -127,5 +131,150 @@ RSpec.describe "works/show.html.erb", type: :view do
       expect(row_html.index(mp3_link["href"])).to be > title_pos
       expect(row_html.index(pdf_link["href"])).to be > title_pos
     end
+  end
+
+  it "encourages 1-to-1 by hiding Add Recording and Add Score once present" do
+    stub_logged_in(true)
+    work = build_work(instruments: { piano => 1, flute => 1 })
+
+    complete = create(:movement, work: work, title: "I. Complete", position: 1)
+    complete.recordings.create!(file_name: "complete.mp3", label: "Complete")
+    complete.scores.create!(file_name: "complete.pdf", label: "Complete")
+
+    needs_score = create(:movement, work: work, title: "II. Needs Score", position: 2)
+    needs_score.recordings.create!(file_name: "partial.mp3", label: "Partial")
+
+    empty = create(:movement, work: work, title: "III. Empty", position: 3)
+
+    assign(:work, work)
+    render
+
+    page = Nokogiri::HTML(rendered)
+    rows = page.css(".movement-row")
+    expect(rows.size).to eq(3)
+
+    expect(rows[0].at_css("form[action='#{new_movement_recording_path(complete)}']")).to be_nil
+    expect(rows[0].at_css("form[action='#{new_movement_score_path(complete)}']")).to be_nil
+
+    expect(rows[1].at_css("form[action='#{new_movement_recording_path(needs_score)}']")).to be_nil
+    expect(rows[1].at_css("form[action='#{new_movement_score_path(needs_score)}']")).not_to be_nil
+
+    expect(rows[2].at_css("form[action='#{new_movement_recording_path(empty)}']")).not_to be_nil
+    expect(rows[2].at_css("form[action='#{new_movement_score_path(empty)}']")).not_to be_nil
+  end
+
+  it "still hides Add Recording if a movement already has multiple recordings" do
+    stub_logged_in(true)
+    work = build_work(instruments: { piano => 1 })
+
+    legacy = create(:movement, work: work, title: "I. Legacy", position: 1)
+    legacy.recordings.create!(file_name: "take1.mp3", label: "Take 1")
+    legacy.recordings.create!(file_name: "take2.mp3", label: "Take 2")
+
+    assign(:work, work)
+    render
+
+    page = Nokogiri::HTML(rendered)
+    row = page.at_css(".movement-row")
+
+    expect(row.at_css("form[action='#{new_movement_recording_path(legacy)}']")).to be_nil
+    expect(row.css("a[href$='.mp3']").size).to eq(2)
+  end
+
+  it "renders an Add Movement control for admins" do
+    stub_logged_in(true)
+    work = build_work(instruments: { piano => 1 })
+    create(:movement, work: work, title: "I. Allegro", position: 1)
+
+    assign(:work, work)
+    render
+
+    page = Nokogiri::HTML(rendered)
+    add_movement_form = page.at_css("form[action='#{new_work_movement_path(work)}']")
+    add_movement_link = page.at_css("a[href='#{new_work_movement_path(work)}']")
+    submit = add_movement_form&.at_css("input[type='submit'][value='Add Movement']")
+
+    expect(submit || add_movement_link).not_to be_nil
+
+  end
+
+  it "renders Move Up and Move Down forms inside each movement row for admins" do
+    stub_logged_in(true)
+    work = build_work(instruments: { piano => 1, flute => 1 })
+
+    m1 = create(:movement, work: work, title: "I. Allegro", position: 1)
+    m2 = create(:movement, work: work, title: "II. Andante", position: 2)
+
+    assign(:work, work)
+    render
+
+    page = Nokogiri::HTML(rendered)
+    rows = page.css(".movement-row")
+    expect(rows.size).to eq(2)
+
+    [m1, m2].each_with_index do |movement, idx|
+      row = rows[idx]
+
+      up_form = row.at_css("form[action='#{move_up_movement_path(movement)}']")
+      down_form = row.at_css("form[action='#{move_down_movement_path(movement)}']")
+
+      expect(up_form).not_to be_nil, "expected Move Up form for #{movement.title}"
+      expect(up_form.at_css("input[name='_method'][value='patch']")).not_to be_nil
+      expect(up_form.at_css("input[type='submit'][value='Move Up']")).not_to be_nil
+
+      expect(down_form).not_to be_nil, "expected Move Down form for #{movement.title}"
+      expect(down_form.at_css("input[name='_method'][value='patch']")).not_to be_nil
+      expect(down_form.at_css("input[type='submit'][value='Move Down']")).not_to be_nil
+    end
+  end
+
+  it "disables Move Up on the first movement and Move Down on the last movement" do
+    stub_logged_in(true)
+    work = build_work(instruments: { piano => 1, flute => 1 })
+
+    m1 = create(:movement, work: work, title: "I. Allegro", position: 1)
+    m2 = create(:movement, work: work, title: "II. Andante", position: 2)
+    m3 = create(:movement, work: work, title: "III. Rondo", position: 3)
+
+    assign(:work, work)
+    render
+
+    page = Nokogiri::HTML(rendered)
+    rows = page.css(".movement-row")
+    expect(rows.size).to eq(3)
+
+    # First movement: Move Up disabled, Move Down enabled
+    first_up = rows[0].at_css("form[action='#{move_up_movement_path(m1)}'] input[type='submit']")
+    expect(first_up).not_to be_nil
+    expect(first_up["disabled"]).to be_present
+    first_down = rows[0].at_css("form[action='#{move_down_movement_path(m1)}'] input[type='submit']")
+    expect(first_down).not_to be_nil
+    expect(first_down["disabled"]).to be_nil
+
+    # Middle movement: both enabled
+    mid_up = rows[1].at_css("form[action='#{move_up_movement_path(m2)}'] input[type='submit']")
+    mid_down = rows[1].at_css("form[action='#{move_down_movement_path(m2)}'] input[type='submit']")
+    expect(mid_up["disabled"]).to be_nil
+    expect(mid_down["disabled"]).to be_nil
+
+    # Last movement: Move Up enabled, Move Down disabled
+    last_up = rows[2].at_css("form[action='#{move_up_movement_path(m3)}'] input[type='submit']")
+    last_down = rows[2].at_css("form[action='#{move_down_movement_path(m3)}'] input[type='submit']")
+    expect(last_up["disabled"]).to be_nil
+    expect(last_down["disabled"]).to be_present
+  end
+
+  it "hides Add Movement and reorder controls when logged out" do
+    stub_logged_in(false)
+    work = build_work(instruments: { piano => 1 })
+    create(:movement, work: work, title: "I. Solo", position: 1)
+
+    assign(:work, work)
+    render
+
+    expect(rendered).not_to include("Add Movement")
+    expect(rendered).not_to include("Add Recording")
+    expect(rendered).not_to include("Add Score")
+    expect(rendered).not_to match(/Move (Up|Down)|Reorder/i)
   end
 end
