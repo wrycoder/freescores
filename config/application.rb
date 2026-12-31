@@ -31,5 +31,7 @@ module Freescores
 
     # Optional: Tell Sass to completely ignore warnings originating inside vendor dependencies
     config.sass.quiet_deps = true
+
+    config.x.admin_password = ENV["ADMIN_PASSWORD"]
   end
 end

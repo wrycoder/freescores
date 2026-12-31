@@ -1,5 +1,18 @@
 <% provide(:title, @work.title) %>
 <%= render partial: "work" %>
+
+<% if logged_in? %>
+  <div class="row w-100 col-md-10 float-end my-2">
+    <div class="col-md-10 text-md-end">
+      <%= form_with url: new_work_movement_path(@work),
+                    method: :get,
+                    class: "d-inline-block" do |f| %>
+        <%= f.submit "Add Movement", class: "btn btn-sm btn-outline-primary" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
 <span class="row w-100 col-md-10 float-end">
   <% if LinerNote.where(work_id: @work.id).any? %>
     <%= simple_format(LinerNote.find_by_work_id(@work.id).note) %>

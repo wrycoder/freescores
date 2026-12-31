@@ -1,8 +1,11 @@
+<% is_first = local_assigns.fetch(:is_first, false) %>
+<% is_last  = local_assigns.fetch(:is_last, false) %>
+
 <div class="row w-100 movement-row align-items-center py-1">
-  <div class="col-md-6">
+  <div class="col-md-5">
     <%= movement.title %>
   </div>
-  <div class="col-md-6 text-md-end">
+  <div class="col-md-7 text-md-end">
     <% movement.recordings.each do |recording| %>
       <%= link_to media_url_for(recording),
                   class: "me-2 text-decoration-none",
@@ -11,12 +14,49 @@
         🎧 <span class="small">MP3</span>
       <% end %>
     <% end %>
+
     <% movement.scores.each do |score| %>
       <%= link_to media_url_for(score),
                   class: "me-2 text-decoration-none",
                   title: score.label.presence || "Score",
                   "aria-label" => "Score: #{movement.title}" do %>
         📄 <span class="small">PDF</span>
+      <% end %>
+    <% end %>
+
+    <% if logged_in? %>
+      <% if movement.recordings.empty? %>
+        <%= form_with url: new_movement_recording_path(movement),
+                      method: :get,
+                      class: "d-inline-block ms-1" do |f| %>
+          <%= f.submit "Add Recording", class: "btn btn-sm btn-outline-secondary" %>
+        <% end %>
+      <% end %>
+
+      <% if movement.scores.empty? %>
+        <%= form_with url: new_movement_score_path(movement),
+                      method: :get,
+                      class: "d-inline-block ms-1" do |f| %>
+          <%= f.submit "Add Score", class: "btn btn-sm btn-outline-secondary" %>
+        <% end %>
+      <% end %>
+
+      <%= form_with url: move_up_movement_path(movement),
+                    method: :patch,
+                    class: "d-inline-block ms-1" do |f| %>
+        <%= f.submit "Move Up",
+                      class: "btn btn-sm btn-outline-secondary",
+                      disabled: is_first,
+                      "aria-disabled" => (is_first ? "true" : nil) %>
+      <% end %>
+
+      <%= form_with url: move_down_movement_path(movement),
+                    method: :patch,
+                    class: "d-inline-block ms-1" do |f| %>
+        <%= f.submit "Move Down",
+                      class: "btn btn-sm btn-outline-secondary",
+                      disabled: is_last,
+                      "aria-disabled" => (is_last ? "true" : nil) %>
       <% end %>
     <% end %>
   </div>

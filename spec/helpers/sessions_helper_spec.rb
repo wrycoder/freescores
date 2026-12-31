@@ -21,15 +21,6 @@ RSpec.describe SessionsHelper, type: :helper do
     expect(session[:remember_digest]).to_not be nil
   end
 
-  it "alerts the user if the system password is not set" do
-    password = 'password'
-    expect { authenticate(password) }.to raise_error(RuntimeError)
-    ENV["ADMIN_PASSWORD"] = password
-    expect(authenticate(password)).to be true
-    expect(authenticate('foobar')).to be false
-    ENV["ADMIN_PASSWORD"] = nil
-  end
-
   it "remembers the user's sort_key" do
     expect(get_sort_key).to eq(:composed_in)
     session[:sort_key] = :genre
@@ -44,5 +35,24 @@ RSpec.describe SessionsHelper, type: :helper do
     expect(get_scope).to eq(:all)
     session[:scope] = :solo
     expect(get_scope).to eq(:solo)
+  end
+
+  context "when authenticating with admin_password" do
+    around(:each) do |example|
+      original_admin_password = Rails.application.config.x.admin_password
+      Rails.application.config.x.admin_password = nil
+      example.run
+    ensure
+      Rails.application.config.x.admin_password = original_admin_password
+    end
+
+    it "alerts the user if the system password is not set" do
+      password = "password"
+      expect { authenticate(password) }.to raise_error(RuntimeError)
+
+      Rails.application.config.x.admin_password = password
+      expect(authenticate(password)).to be true
+      expect(authenticate("foobar")).to be false
+    end
   end
 end

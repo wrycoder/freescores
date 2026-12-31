@@ -15,6 +15,10 @@ Rails.application.routes.draw do
   resources :liner_notes, only: [:new, :create, :edit, :update, :show]
   resources :works do
     resources :movements, shallow: true do
+      member do
+        patch :move_up
+        patch :move_down
+      end
       resources :recordings, :scores, shallow: true
     end
   end
