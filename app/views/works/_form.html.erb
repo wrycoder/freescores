@@ -14,8 +14,9 @@
       </span>
       <span class="col-md-2">
         <%= work_form.select :composed_in,
-            options_for_select((1955..2050).to_a.map{|y| ["#{y}", y]},
-            (!@work.nil? ? @work.composed_in : 1955 )) %>
+            options_for_select(1955..2050, @work&.composed_in || (Date.current.year - 1)),
+            {},
+            class: "form-select" %>
       </span>
     </span>
     <span class="row w-100 col-md-10 bg-dark">
@@ -33,8 +34,9 @@
       </span>
       <span class="col-md-2">
         <%= work_form.select :revised_in,
-            options_for_select((1955..2050).to_a.map{|y| ["#{y}", y]}),
-            include_blank: true %>
+            options_for_select(1955..2050, @work&.revised_in),
+            {include_blank: true},
+            class: "form-select" %>
       </span>
     </span>
     <span class="row w-100 col-md-10 bg-dark">
