@@ -43,18 +43,3 @@
     </div>
   </span>
 <% end %>
-
-<% if logged_in? && (target_movement = movements.first) %>
-  <span class="row w-100 col-md-10">
-    <span class="col-md-5">
-      <%= form_with url: new_movement_recording_path(target_movement), method: :get do |f| %>
-        <%= f.submit "Add Recording" %>
-      <% end %>
-    </span>
-    <span class="col-md-5">
-      <%= form_with url: new_movement_score_path(target_movement), method: :get do |f| %>
-        <%= f.submit "Add Score" %>
-      <% end %>
-    </span>
-  </span>
-<% end %>

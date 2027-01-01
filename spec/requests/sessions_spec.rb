@@ -42,7 +42,7 @@ RSpec.describe "Sessions", type: :request do
 
     it "login with invalid information" do
       post sessions_create_path, params: { session: { email: "", password: "" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(flash.empty?).to be false
     end
 
