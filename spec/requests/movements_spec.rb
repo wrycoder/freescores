@@ -8,6 +8,22 @@ RSpec.describe "Movement reordering", type: :request do
   let!(:m2) { create(:movement, work: work, title: "II. Second", position: 2) }
   let!(:m3) { create(:movement, work: work, title: "III. Third", position: 3) }
 
+  describe "GET /works/:work_id/movements/new" do
+    it "returns http success when logged in" do
+      log_in_through_controller
+
+      get new_work_movement_path(work)
+
+      expect(response).to have_http_status(:success)
+    end
+
+    it "rejects unauthenticated requests" do
+      get new_work_movement_path(work)
+
+      expect(response).to have_http_status(:unauthorized).or be_redirect
+    end
+  end
+
   describe "PATCH /movements/:id/move_up" do
     it "swaps positions with the preceding movement when logged in" do
       log_in_through_controller
@@ -39,7 +55,7 @@ RSpec.describe "Movement reordering", type: :request do
 
   describe "PATCH /movements/:id/move_down" do
     it "swaps positions with the following movement when logged in" do
-      log_in_through_controller 
+      log_in_through_controller
 
       patch move_down_movement_path(m2)
 
@@ -50,7 +66,7 @@ RSpec.describe "Movement reordering", type: :request do
     end
 
     it "is a no-op when already at the bottom" do
-      log_in_through_controller 
+      log_in_through_controller
 
       patch move_down_movement_path(m3)
 
