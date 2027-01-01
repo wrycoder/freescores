@@ -42,9 +42,7 @@
           <%= link_to "Instrumental music", works_instrumental_path %>
           <%= link_to "Vocal music", works_vocal_path %>
           <%= link_to "Genres", genres_path %>
-          <% if !(/\/([0-9]+$)|(genres)|(instruments)/ =~ request.original_url).nil? %>
-            <%= link_to "All scores", root_path %>
-          <% end %>
+          <%= link_to "All scores", root_path %>
           <% if logged_in? %>
             <%= link_to "Dashboard", dashboard_path, class: "float-end" %>
           <% end %>
