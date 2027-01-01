@@ -1,0 +1,27 @@
+<h1>New Movement for <%= @work.title %></h1>
+
+<%= form_with model: [@work, @movement] do |form| %>
+  <% if @movement.errors.any? %>
+    <div id="error_explanation">
+      <ul>
+        <% @movement.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :title %>
+    <%= form.text_field :title %>
+  </div>
+
+  <div>
+    <%= form.label :position %>
+    <%= form.number_field :position %>
+  </div>
+
+  <div>
+    <%= form.submit "Create Movement" %>
+  </div>
+<% end %>
