@@ -290,6 +290,13 @@ RSpec.describe "Works", type: :request do
       expect(response.body).to include("Gandalf&#39;s Curse")
     end
 
+    it "shows a message when no works match the search term" do
+      get works_search_path, params: { search_term: "Clarity" }
+      expect(response).to have_http_status(:ok)
+      expect(flash.now[:notice]).to eq("No works found matching \"Clarity\".")
+      expect(response.body).to include("No works found")
+    end
+
     it "remembers the user's scope and sort_key" do
       get works_path
       page = Nokogiri::HTML(response.body)
