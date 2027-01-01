@@ -60,9 +60,14 @@ class WorksController < ApplicationController
   end
 
   def search
-    search_term = Work.connection.quote('%' + params[:search_term] + '%')
-    clause = "title like #{search_term}"
-    @works = Work.where(clause).distinct
+    @search_term = params[:search_term]
+    query = "%#{@search_term}%"
+    @works = Work.where("LOWER(title) LIKE ?", query)
+
+    if @works.empty?
+      flash.now[:notice] = "No works found matching \"#{@search_term}\"."
+    end
+
     render "index"
   end
 
