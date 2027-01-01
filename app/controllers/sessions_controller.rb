@@ -7,7 +7,7 @@ class SessionsController < ApplicationController
                   notice: "Logged in."
     else
       flash.now[:alert] = "Invalid password."
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
